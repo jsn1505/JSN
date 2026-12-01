@@ -168,8 +168,6 @@ function isMine(by){try{return !!acct&&!!by&&acct.id===by}catch(e){return false}
 function showModal(html){let m=$('modal');if(!m){m=document.createElement('div');m.id='modal';m.className='modal';document.body.appendChild(m);try{new MutationObserver(()=>{if(m.classList.contains('hide'))modalClosed()}).observe(m,{attributes:true,attributeFilter:['class']})}catch(e){}m.onclick=e=>{if(e.target===m||e.target.dataset.close!==undefined)m.classList.add('hide')}}
  m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;m.classList.remove('hide')}
 const JO_EMAIL='Josn1505@gmail.com';
-function kitModal(rq,g){const sub=encodeURIComponent('JSN kit request'),body=encodeURIComponent(`Hi Jo,\n\nI've just requested ${rq.qty} × ${g.name} on JSN for: ${rq.evTitle||'Other'}.\nMy nickname is ${rq.name}.\n\nThanks!`);
- showModal(`<h2>Request sent – one more step!</h2><p>Please email me personally at <a href="mailto:${JO_EMAIL}?subject=${sub}&body=${body}" style="color:var(--acc)">${JO_EMAIL}</a> so I can sort out getting your kit to you.</p><p class="mute">Without an email I won’t have a way to contact you.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="p btn" href="mailto:${JO_EMAIL}?subject=${sub}&body=${body}">Email Jo</a><button class="s" data-close style="margin-top:10px">Close</button></div>`)}
 // ---- dates: always shown as e.g. "5 Oct 2026", whatever the phone's language settings ----
 const fmtDate=t=>new Date(+t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -391,7 +389,7 @@ function evResult(e){try{const r=(CLEANS||[]).find(x=>x.ev===e.id);
  return acct&&e.by===acct.id&&e.when<Date.now()?`<div style="margin-top:6px"><span class="mute">Finished – </span><button class="s" data-recev="${esc(e.id)}">Record this clean</button></div>`:''}catch(x){return ''}}
 function drawEv(){const now=Date.now(),all=allEv().filter(e=>e.when>now-864e5||(acct&&e.by===acct.id&&e.when>now-7*864e5&&!(CLEANS||[]).some(x=>x.ev===e.id))).sort((a,b)=>a.when-b.when),l=all.slice(0,EVSHOW);
  $('evs').innerHTML=l.length?l.map(e=>{const d=new Date(e.when),going=rsvpOf(e).includes(myId());
-  return `<div class="ev"><div class="date"><b>${d.getDate()}</b>${d.toLocaleString('en-GB',{month:'short'})}</div><div style="flex:1"><b>${esc(e.title)}</b><br><span class="mute">${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · ${esc(e.loc)} · ${rsvpOf(e).length} going</span>${e.descr?`<div style="margin-top:4px">${esc(e.descr)}</div>`:''}${evResult(e)}${(()=>{const dt=DETAILS[e.id];if(dt){const ll=dt.lat!=null&&dt.lon!=null;return `<div class="meet">📍 <b>Meeting point:</b> ${esc(dt.exact)}${ll?` · <a href="https://www.openstreetmap.org/?mlat=${+dt.lat}&mlon=${+dt.lon}#map=18/${+dt.lat}/${+dt.lon}" target="_blank" rel="noopener">open map</a>`:''}${dt.contact?`<br><b>Finding the organiser:</b> ${esc(dt.contact)}`:''}</div>`}return e.demo?'':'<div class="mute" style="margin-top:4px">🔒 The exact meeting point is shown once you RSVP.</div>'})()}${acct&&e.by===acct.id?`<div class="mute" style="margin-top:4px"><b style="color:var(--acc)">Your clean</b> · Going: ${rsvpOf(e).filter(x=>x!==acct.id).map(x=>`<span data-av="${esc(x)}" tabindex="0" role="button" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:3px 12px 3px 0">${charSVG(AV[x],36)}${esc(NAMES[x]||'Volunteer')}</span>`).join('')||'no one yet'}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><button class="p" style="margin:0" data-id="${esc(e.id)}">${going?'Cancel RSVP':'RSVP'}</button>${acct&&e.by===acct.id?`<button class="s" data-share="${esc(e.id)}">Share link</button><button class="s" data-cancel="${esc(e.id)}">Cancel clean</button>`:''}</div></div>`}).join('')+(all.length>l.length?`<button class="s" data-more="1" style="width:100%;margin-top:8px">Show more cleans (${all.length-l.length} more)</button>`:''):'No cleans planned yet – create one!';drawReq();drawNotif()}
+  return `<div class="ev"><div class="date"><b>${d.getDate()}</b>${d.toLocaleString('en-GB',{month:'short'})}</div><div style="flex:1"><b>${esc(e.title)}</b><br><span class="mute">${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} · ${esc(e.loc)} · ${rsvpOf(e).length} going</span>${e.descr?`<div style="margin-top:4px">${esc(e.descr)}</div>`:''}${evResult(e)}${(()=>{const dt=DETAILS[e.id];if(dt){const ll=dt.lat!=null&&dt.lon!=null;return `<div class="meet">📍 <b>Meeting point:</b> ${esc(dt.exact)}${ll?` · <a href="https://www.openstreetmap.org/?mlat=${+dt.lat}&mlon=${+dt.lon}#map=18/${+dt.lat}/${+dt.lon}" target="_blank" rel="noopener">open map</a>`:''}${dt.contact?`<br><b>Finding the organiser:</b> ${esc(dt.contact)}`:''}</div>`}return e.demo?'':'<div class="mute" style="margin-top:4px">🔒 The exact meeting point is shown once you RSVP.</div>'})()}${acct&&e.by===acct.id?`<div class="mute" style="margin-top:4px"><b style="color:var(--acc)">Your clean</b> · Going: ${rsvpOf(e).filter(x=>x!==acct.id).map(x=>`<span data-av="${esc(x)}" tabindex="0" role="button" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:3px 12px 3px 0">${charSVG(AV[x],36)}${esc(NAMES[x]||'Volunteer')}</span>`).join('')||'no one yet'}</div>`:''}</div><div style="display:flex;flex-direction:column;gap:6px;align-items:stretch"><button class="p" style="margin:0" data-id="${esc(e.id)}">${going?'Cancel RSVP':'RSVP'}</button>${acct&&e.by===acct.id?`<button class="s" data-share="${esc(e.id)}">Share link</button><button class="s" data-cancel="${esc(e.id)}">Cancel clean</button>`:''}</div></div>`}).join('')+(all.length>l.length?`<button class="s" data-more="1" style="width:100%;margin-top:8px">Show more cleans (${all.length-l.length} more)</button>`:''):'No cleans planned yet – create one!';drawNotif()}
 async function cancelClean(id,ask=true){const ev=allEv().find(x=>x.id===id);if(!ev)return;
  if(ask&&!confirm(`Cancel "${ev.title}" for everyone? It will be removed from Upcoming cleans. This can't be undone.`))return;
  try{if(db&&!ev.demo)await db.doc('events/'+id).delete();events=events.filter(x=>x.id!==id);RS=RS.filter(r=>r.ev!==id);drawEv();$('emsg').textContent=`"${ev.title}" has been cancelled.`}catch(x){$('emsg').textContent='Could not cancel the clean: '+(x.message||'not allowed')}}
@@ -427,7 +425,7 @@ $('eadd').onclick=async()=>{const m=$('emsg'),say=x=>{m.textContent=x;m.scrollIn
   console.error('Create clean failed',e);
   say('Could not create the clean'+(e.step?' (saving the '+e.step+')':'')+': '+(e.message||e.code||'unknown error')+'. Please try again, and if it keeps happening send Jo this message.')}
  btn.disabled=false};
-[1,2,3,4,5,6].forEach(n=>$('t'+n).onclick=()=>{[1,2,3,4,5,6].forEach(m=>{$('v'+m).classList.toggle('hide',m!==n);$('t'+m).classList.toggle('on',m===n)});if(n!==2)NEWRS.clear();render();drawAcct();drawNotif()});
+[1,2,3,5,6].forEach(n=>$('t'+n).onclick=()=>{[1,2,3,5,6].forEach(m=>{$('v'+m).classList.toggle('hide',m!==n);$('t'+m).classList.toggle('on',m===n)});if(n!==2)NEWRS.clear();render();drawAcct();drawNotif()});
 // ---- demo data (delete this block and the checkbox to remove) ----
 /* demo data switched off – the checkbox was removed */ let showDemo=false;const rnd=(x=>()=>(x=x*16807%2147483647)/2147483647)(7),DEMO=[];
 const NOTES={litter:['Crisp packets and cans by the path','Takeaway boxes near the bench'],bags:['Two black bags left by the bins','Bin bags split open'],glass:['Smashed bottles by the wall','Broken glass on the path'],hazard:['Needles spotted – tell the council','Unknown drums – keep away']};
@@ -435,11 +433,7 @@ const NOTES={litter:['Crisp packets and cans by the path','Takeaway boxes near t
 Object.defineProperty(window,'reports',{get:()=>showDemo?DEMO.concat(real):real});
 const DEMOEV=[['Riverside litter pick','London · Putney Bridge',3,10,14],['Beach clean','Edinburgh · Portobello Beach',6,11,9],['Canal towpath sweep','Manchester · Castlefield',9,10,18],['Park & playground blitz','Glasgow · Kelvingrove Park',12,13,7]].map(([title,loc,d,h,g],i)=>{const t=new Date(Date.now()+d*864e5);t.setHours(h,0,0,0);return{id:'demo'+i,demo:1,title,loc,when:t.getTime(),rsvp:Array.from({length:g},(_,j)=>'d'+j)}});
 const allEv=()=>showDemo?DEMOEV.concat(events):events;
-// ---- donate: edit prices here ----
-const GIVE=[{id:'bags',name:'Roll of 20 bin bags',one:'roll of 20 bin bags',many:'rolls of 20 bin bags',price:4,icon:ICON('kit-bags','🗑️')},{id:'gloves',name:'Pair of gloves',one:'pair of gloves',many:'pairs of gloves',price:2,icon:ICON('kit-gloves','🧤')},{id:'picker',name:'Litter picker',one:'litter picker',many:'litter pickers',price:10,icon:ICON('kit-picker','🥢')}];
-// ---- kit bank: stock everyone can see. Edit BASE defaults here (in = donated, out = lent out); real changes are saved as ledger entries ----
-const BASE={bags:{in:120,out:45},gloves:{in:200,out:80},picker:{in:30,out:12}};let LEDGER=[],RS=[],SL=[],isAdmin=false,lastRep=0;
-const stock=()=>{const s={};GIVE.forEach(g=>{const b=showDemo?BASE[g.id]:{in:0,out:0};s[g.id]={in:b.in,out:b.out}});LEDGER.forEach(l=>{if(s[l.item]&&(l.type==='in'||l.type==='out'))s[l.item][l.type]+=Math.min(Math.max(0,+l.n||0),1e5)});return s};
+let RS=[],SL=[],isAdmin=false,lastRep=0;
 // RSVPs are grouped by clean once (rebuilt only when the RSVP list changes) so busy cleans stay fast
 const sbReady=()=>{try{return !!sb}catch(e){return false}};  // sb is set up later in the file
 let RSIDX=null;const rsIdx=()=>{if(!RSIDX||RSIDX.src!==RS){const m={};RS.forEach(x=>(m[x.ev]=m[x.ev]||[]).push(x.by));RSIDX={src:RS,m}}return RSIDX.m};
@@ -453,23 +447,6 @@ let MYSTILL={id:null,n:0};
 async function loadMyStill(){const id=acct&&acct.id;if(!sbReady()||!id||MYSTILL.id===id)return;MYSTILL={id,n:0};
  try{const {count,error}=await sb.from('report_stills').select('id',{count:'exact',head:true}).eq('by_user',id);if(error)throw error;MYSTILL.n=count||0;drawAcct()}catch(e){MYSTILL.id=null}}
 const validRep=r=>r&&typeof r.id==='string'&&/^[\w.-]+$/.test(r.id)&&Number.isFinite(+r.lat)&&Number.isFinite(+r.lon);
-// ---- total raised: demo figure + donations admins record (Supabase table: donations) ----
-const DEMODON={pence:124000,n:86};let DONS=[];
-const gbp=p=>'£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});
-function drawRaised(){const real=DONS.reduce((a,d)=>a+Math.min(Math.max(0,+d.pence||0),1e7),0),tot=real+(showDemo?DEMODON.pence:0),n=DONS.length+(showDemo?DEMODON.n:0);
- $('raised').innerHTML=`<b class="tot">${gbp(tot)}</b><span class="mute">raised from ${n} donation${n===1?'':'s'}${showDemo?' (includes demo figures)':''}</span>`;$('radm').classList.toggle('hide',!isAdmin)}
-function drawBank(){drawRaised();$('bank').innerHTML=GIVE.map(g=>{const s=stock()[g.id]||{in:0,out:0},av=Math.max(0,s.in-s.out),pc=s.in?Math.round(av/s.in*100):0;
- return `<div class="pr"><div class="i">${g.icon}</div><b class="n">${av}</b>${g.name} available<div class="mute">${s.in} donated · ${s.out} lent out</div><div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div style="height:6px;border-radius:3px;width:${pc}%;background:linear-gradient(90deg,var(--acc),var(--blue))"></div></div></div>`}).join('');$('badm').classList.toggle('hide',!isAdmin)}
-$('badm').innerHTML=`<label>Update stock (admins only)</label><div class="ir" style="grid-template-columns:1fr 1fr 80px"><select id="bk">${GIVE.map(g=>`<option value="${g.id}">${g.name}</option>`).join('')}</select><select id="bt"><option value="in">Received</option><option value="out">Lent out</option></select><input id="bn" type="number" min="1" value="1"></div><button class="p" id="bset">Apply</button>`;
-$('bset').onclick=async()=>{const k=$('bk').value,t=$('bt').value,n=Math.min(1e4,Math.max(1,+$('bn').value||1)),l={id:Date.now()+'_'+localId,item:k,type:t,n,by:myId(),t:Date.now()};
- if(db){try{await db.doc('ledger/'+l.id).set(l);$('bnote').textContent='Stock updated.'}catch(e){$('bnote').textContent='Could not save stock.'}}else{LEDGER.push(l);drawBank()}};
-drawBank();
-$('radm').innerHTML=`<label>Record a donation (admins only)</label><div class="ir" style="grid-template-columns:110px 1fr"><input id="ramt" type="number" min="0.01" step="0.01" placeholder="£"><input id="rnote" maxlength="120" placeholder="Note (optional), e.g. bake sale"></div><button class="p" id="rset">Add to total</button><div id="rmsg2" class="mute" style="margin-top:6px"></div>`;
-$('rset').onclick=async()=>{const p=Math.round((+$('ramt').value||0)*100),m=$('rmsg2');if(!(p>=1&&p<=1e7))return m.textContent='Enter an amount between £0.01 and £100,000.';
- const d={id:Date.now()+'_'+localId,pence:p,note:$('rnote').value.trim().slice(0,120),by:myId(),t:Date.now()};
- if(db){try{await db.doc('donations/'+d.id).set(d);m.textContent='Added.';$('ramt').value='';$('rnote').value=''}catch(e){m.textContent='Could not save – is supabase_patch_v4.sql installed?'}}else{DONS.push(d);drawRaised();m.textContent='Added (demo only – not saved).'}};
-// ("What your money buys" section removed)
-// Donate button is a plain link to the GoFundMe page (see index.html) – no code needed.
 // ---- good news: anyone with an account can post; admins can remove posts ----
 let POSTS=[],lastPost=0;
 const NEWS=[{t:'Sample story: a riverside cleared in a morning',x:'[Sample – shown only with demo data.] Neighbours met at the bridge and filled bags in a single morning.'},{t:'Sample story: a school takes on its local park',x:'[Sample – shown only with demo data.] A class mapped litter on JSN, then organised a clean.'}];
@@ -519,7 +496,7 @@ async function finishAcct(name,code,save){needSb();
    if(pp&&pp.name){acct.name=pp.name}else{acct.name=(name||'Volunteer').slice(0,15)+'-'+Math.random().toString(36).slice(2,6);await db.doc('profiles/'+acct.id).set({id:acct.id,name:acct.name})}
    $('who').textContent=acct.name;try{localStorage.setItem('jsn_acct',JSON.stringify({name:acct.name,code:acct.code}))}catch(x){}
    NAMEMSG=`That nickname was taken, so you’re “${acct.name}”.`}else throw e}
- drawAcct();render();drawEv();drawBank();drawReq();
+ drawAcct();render();drawEv();
 }
 let NAMEMSG='';
 async function createAccount(name){needSb();name=(name||'').trim();if(!name)throw new Error('Pick a nickname first.');if(name.length>20)throw new Error('Nicknames can be up to 20 characters.');if(await nameTaken(name))throw new Error('That nickname is already taken – please choose another one.');const code=newCode(),email=await authEmail(code);const {data,error}=await sb.auth.signUp({email,password:code});if(error)throw new Error(/invalid|domain/i.test(error.message)?'Supabase rejected the placeholder email address – see README_SUPABASE.md, Troubleshooting.':error.message);if(!data.user||!data.session)throw new Error('Account creation needs "Confirm email" switched OFF in Supabase (Authentication > Providers > Email).');await finishAcct(name,code,true);showCode=true}
@@ -572,19 +549,6 @@ $('acct').onclick=async e=>{const rg=e.target.dataset.recgo,rd=e.target.dataset.
  if(a==='copy'){try{await navigator.clipboard.writeText(acct.code);$('amsg').textContent='Copied.'}catch(x){$('amsg').textContent='Could not copy – select the code and copy it.'}}
  if(a==='out'){if(sb)await sb.auth.signOut();acct=null;uid=null;showCode=false;try{localStorage.removeItem('jsn_acct')}catch(x){}$('who').textContent='';drawAcct();render();drawEv()}}
  catch(x){const m=$(a==='create'?'cmsg':'amsg')||$('amsg');if(m)m.textContent=x.message||'Could not complete that account action.'}};
-// ---- kit requests (shown publicly with the requester's nickname; admins mark them supplied, which updates the kit bank) ----
-let realReq=[];const DEMOREQ=[{id:'dr1',demo:1,item:'bags',qty:20,evTitle:'Riverside litter pick',name:'Sam',t:Date.now()-864e5,status:'pending'},{id:'dr2',demo:1,item:'picker',qty:6,evTitle:'Beach clean',name:'Priya',t:Date.now()-3*864e5,status:'supplied'}];
-const allReq=()=>showDemo?DEMOREQ.concat(realReq):realReq;
-$('ri').innerHTML=GIVE.map(g=>`<option value="${g.id}">${g.name}</option>`).join('');
-function drawReq(){const cur=$('rev').value;$('rev').innerHTML=allEv().filter(e=>e.when>Date.now()-864e5).sort((a,b)=>a.when-b.when).map(e=>`<option value="${esc(e.id)}">${esc(e.title)} – ${new Date(e.when).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</option>`).join('')+'<option value="">Other / not listed</option>';if(cur)$('rev').value=cur;
- const L=allReq().slice().sort((a,b)=>b.t-a.t);
- $('reqs').innerHTML=L.length?L.map(r=>{const g=GIVE.find(x=>x.id===r.item)||GIVE[0];return `<div class="rep"><div style="font-size:26px;flex:0 0 52px;text-align:center">${g.icon}</div><div style="flex:1"><b>${r.qty} × ${g.name}</b><br><span class="mute">${esc(r.evTitle||'Other')} · ${esc(r.name||'Guest')}${r.note?' · '+esc(r.note):''}</span></div><div>${r.status==='supplied'?'<span style="color:var(--acc)">✓ Supplied</span>':`<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${isAdmin?`<button class="s" data-sup="${esc(r.id)}">Mark supplied</button>`:'<span class="mute">Pending</span>'}${isMine(r.by)?`<button class="s" data-creq="${esc(r.id)}">Cancel request</button>`:''}</div>`}</div></div>`}).join(''):'No requests yet.'}
-$('rgo').onclick=async()=>{if(!acct)return $('rmsg').textContent='Create or sign in to a My stats account to request kit.';if(!cool('kitreq',60,$('rmsg')))return;const g=GIVE.find(x=>x.id===$('ri').value),q=Math.min(500,Math.max(1,+$('rq').value||1)),ev=allEv().find(e=>e.id===$('rev').value),m=$('rmsg'),st=stock()[g.id]||{in:0,out:0},av=Math.max(0,st.in-st.out);
- const rq={id:Date.now()+'_'+localId,item:g.id,qty:q,evId:ev?ev.id:'',evTitle:ev?ev.title:'Other',note:$('rn').value.trim().slice(0,120),by:myId(),name:acct?acct.name:'Guest',t:Date.now(),status:'pending'};
- try{if(db)await db.doc('requests/'+rq.id).set(rq);else{realReq.push(rq);drawReq()}m.textContent='Requested – it shows as pending until supplied.';$('rn').value='';kitModal(rq,g)}catch(e){m.textContent='Could not send request: '+(e.message||'error')}};
-$('reqs').onclick=async e=>{const cq=e.target.dataset.creq;if(cq){if(!confirm('Cancel this kit request?'))return;try{if(db)await db.doc('requests/'+cq).delete();realReq=realReq.filter(x=>x.id!==cq);drawReq();$('rmsg').textContent='Request cancelled.'}catch(x){$('rmsg').textContent='Could not cancel: '+(x.message||'not allowed')}return}
- const id=e.target.dataset.sup;if(!id)return;const r=allReq().find(x=>x.id===id);if(!r||r.status==='supplied')return;
- if(db&&!r.demo){try{await db.doc('ledger/req_'+id).set({id:'req_'+id,item:r.item,type:'out',n:r.qty,by:myId(),t:Date.now()});await db.doc('requests/'+id).update({status:'supplied'})}catch(x){$('rmsg').textContent='Could not update.';return}}else{r.status='supplied';LEDGER.push({item:r.item,type:'out',n:r.qty})}drawBank();drawReq()};
 window.addEventListener('resize',render);
 setView(-2.5,54.3,fitZ());
 drawEv();drawAcct();
@@ -599,11 +563,8 @@ function row(table,d){
  if(table==='report_stills')return{id:d.id,rep:d.rep,by:d.by_user,t:d.t};
  if(table==='events')return{id:d.id,title:d.title,loc:d.loc,when:d.when,by:d.by_user,descr:d.descr||''};
  if(table==='rsvps')return{id:d.id,ev:d.ev,by:d.by_user,t:d.t};
- if(table==='kit_requests')return{id:d.id,item:d.item,qty:d.qty,evId:d.ev_id||'',evTitle:d.ev_title||'',note:d.note||'',by:d.by_user,name:d.name||'Guest',t:d.t,status:d.status};
- if(table==='kit_ledger')return{id:d.id,item:d.item,type:d.type,n:d.n,by:d.by_user,t:d.t};
  if(table==='profiles')return{id:d.id,name:d.name,isAdmin:!!d.is_admin};
  if(table==='good_news')return{id:d.id,title:d.title,body:d.body,name:d.name,by:d.by_user,t:d.t};
- if(table==='donations')return{id:d.id,pence:d.pence,note:d.note||'',by:d.by_user,t:d.t};
  return d;
 }
 function dbRow(table,d){
@@ -612,22 +573,17 @@ function dbRow(table,d){
  if(table==='report_stills')return{id:x.id,rep:x.rep,by_user:x.by,t:x.t};
  if(table==='events')return{id:x.id,title:x.title,loc:x.loc,when:x.when,by_user:x.by||null,descr:x.descr||''};
  if(table==='rsvps')return{id:x.id,ev:x.ev,by_user:x.by,t:x.t};
- if(table==='kit_requests')return{id:x.id,item:x.item,qty:x.qty,ev_id:x.evId||'',ev_title:x.evTitle||'',note:x.note||'',by_user:x.by||null,name:x.name||'Guest',t:x.t,status:x.status||'pending'};
- if(table==='kit_ledger')return{id:x.id,item:x.item,type:x.type,n:x.n,by_user:x.by||null,t:x.t};
  if(table==='profiles')return{id:x.id||uid,name:x.name||'Volunteer'};
  if(table==='good_news')return{id:x.id,title:x.title,body:x.body,name:x.name||'Volunteer',by_user:x.by||null,t:x.t};
- if(table==='donations')return{id:x.id,pence:x.pence,note:x.note||'',by_user:x.by||null,t:x.t};
  return x;
 }
-function tableName(name){return ({requests:'kit_requests',ledger:'kit_ledger',stills:'report_stills',news:'good_news'})[name]||name}
+function tableName(name){return ({stills:'report_stills',news:'good_news'})[name]||name}
 function dbPatch(table,d){
  const x={...d};
  if(table==='reports'){const o={};if('lat'in x)o.lat=x.lat;if('lon'in x)o.lon=x.lon;if('cat'in x)o.cat=x.cat;if('note'in x)o.note=x.note;if('img'in x)o.img=x.img;if('by'in x)o.by_user=x.by;if('t'in x)o.t=x.t;if('cleaned'in x)o.cleaned=!!x.cleaned;if('cleanedT'in x)o.cleaned_t=x.cleanedT;if('cleanedBy'in x)o.cleaned_by=x.cleanedBy;if('cleanedImg'in x)o.cleaned_img=x.cleanedImg||'';return o;}
  if(table==='report_stills'){const o={};if('rep'in x)o.rep=x.rep;if('by'in x)o.by_user=x.by;if('t'in x)o.t=x.t;return o;}
  if(table==='events'){const o={};if('title'in x)o.title=x.title;if('loc'in x)o.loc=x.loc;if('when'in x)o.when=x.when;if('by'in x)o.by_user=x.by;return o;}
  if(table==='rsvps'){const o={};if('ev'in x)o.ev=x.ev;if('by'in x)o.by_user=x.by;if('t'in x)o.t=x.t;return o;}
- if(table==='kit_requests'){const o={};if('item'in x)o.item=x.item;if('qty'in x)o.qty=x.qty;if('evId'in x)o.ev_id=x.evId;if('evTitle'in x)o.ev_title=x.evTitle;if('note'in x)o.note=x.note;if('by'in x)o.by_user=x.by;if('name'in x)o.name=x.name;if('t'in x)o.t=x.t;if('status'in x)o.status=x.status;return o;}
- if(table==='kit_ledger'){const o={};if('item'in x)o.item=x.item;if('type'in x)o.type=x.type;if('n'in x)o.n=x.n;if('by'in x)o.by_user=x.by;if('t'in x)o.t=x.t;return o;}
  if(table==='profiles'){const o={};if('name'in x)o.name=x.name;if('isAdmin'in x)o.is_admin=!!x.isAdmin;if('avatar'in x)o.avatar=x.avatar;return o;}
  return x;
 }
@@ -667,17 +623,14 @@ function makeAssets(client){return{async upload(blob,reportId){const me=(sbUser&
  if(!window.supabase||!window.supabase.createClient){SBERR='Could not load the Supabase library, so accounts are off. Check your internet connection, turn off any content blocker for this site, then reload.';$('msg').textContent=SBERR;return}
  sb=window.supabase.createClient(window.JSN_SUPABASE_URL,window.JSN_SUPABASE_ANON_KEY);db=makeDb(sb);assets=makeAssets(sb);
  const {data:{session}}=await sb.auth.getSession();sbUser=session?.user||null;uid=sbUser?.id||null;
- sb.auth.onAuthStateChange(async(_event,sess)=>{const was=sbUser&&sbUser.id;sbUser=sess?.user||null;uid=sbUser?.id||null;setTimeout(loadNotices);setTimeout(loadVolunteers,1500);if(REPSUB&&was!==(sbUser&&sbUser.id))REPSUB.reload();loadDetailsSoon();if(sbUser){const {data:p}=await sb.from('profiles').select('name,is_admin').eq('id',sbUser.id).maybeSingle();isAdmin=!!p?.is_admin;if(!acct){const saved=JSON.parse(localStorage.getItem('jsn_acct')||'null');if(saved?.code)await finishAcct(saved.name||p?.name||'Volunteer',saved.code,true)}else if(acct.id!==sbUser.id){acct=null}drawBank();drawReq();drawAcct();drawStories()}else{isAdmin=false;acct=null;drawAcct();drawBank();drawReq();drawStories()}});
+ sb.auth.onAuthStateChange(async(_event,sess)=>{const was=sbUser&&sbUser.id;sbUser=sess?.user||null;uid=sbUser?.id||null;setTimeout(loadNotices);setTimeout(loadVolunteers,1500);if(REPSUB&&was!==(sbUser&&sbUser.id))REPSUB.reload();loadDetailsSoon();if(sbUser){const {data:p}=await sb.from('profiles').select('name,is_admin').eq('id',sbUser.id).maybeSingle();isAdmin=!!p?.is_admin;if(!acct){const saved=JSON.parse(localStorage.getItem('jsn_acct')||'null');if(saved?.code)await finishAcct(saved.name||p?.name||'Volunteer',saved.code,true)}else if(acct.id!==sbUser.id){acct=null}drawAcct();drawStories()}else{isAdmin=false;acct=null;drawAcct();drawStories()}});
  // Initial data listeners.
- db.collection('requests').onSnapshot(q=>{realReq=q.docs.map(d=>d.data());drawReq()},{filter:q=>q.or('status.eq.pending,t.gt.'+(Date.now()-60*864e5))});
- db.collection('ledger').onSnapshot(q=>{LEDGER=q.docs.map(d=>d.data());drawBank()});
  db.collection('rsvps').onSnapshot(q=>{RS=q.docs.map(d=>d.data());drawEv();loadDetailsSoon()},{filter:q=>q.gt('created_at',new Date(Date.now()-120*864e5).toISOString())});
  // map only needs open spots, spots cleaned in the last 2 weeks, and the signed-in person's own reports/cleans
  const repFilter=q=>{const me=sbUser&&sbUser.id,c=['cleaned.eq.false','cleaned_t.gt.'+(Date.now()-14*864e5)];if(me)c.push('by_user.eq.'+me,'cleaned_by.eq.'+me);return q.or(c.join(','))};
  REPSUB=db.collection('reports').onSnapshot(q=>{real=q.docs.map(d=>d.data()).filter(validRep);render();drawPop()},{filter:repFilter});
  db.collection('events').onSnapshot(q=>{events=q.docs.map(d=>d.data());drawEv();loadDetailsSoon()},{filter:q=>q.gt('when',Date.now()-30*864e5)});
  db.collection('news').onSnapshot(q=>{POSTS=q.docs.map(d=>d.data());drawStories()},{order:'t',limit:60});
- db.collection('donations').onSnapshot(q=>{DONS=q.docs.map(d=>d.data());drawRaised()});
  db.collection('clean_records').onSnapshot(q=>{CLEANS=q.docs.map(d=>d.data());render();drawEv()},{filter:q=>q.gt('t',Date.now()-90*864e5),order:'t',limit:400});  // cleaned areas from the last 90 days
  loadVolunteers();setInterval(loadVolunteers,60000);
  loadNewMembers();setInterval(loadNewMembers,120000);
@@ -700,9 +653,8 @@ const TOUR=[
  {tab:'t1',t:'Welcome to JSN!',x:'Here is a quick tour of how the site works. You can skip any time.'},
  {tab:'t1',el:'#mapwrap',t:'The map',x:'Tap the map to report litter. Orange pins still need cleaning, green ones are cleaned. Tap a pin to mark it cleaned, say it’s still there, or report it to the council.'},
  {tab:'t1',el:'#reccard',t:'Record a clean',x:'Log how long you spent, how many bags you filled and highlight the area on the map. It adds to your stats.'},
- {tab:'t2',el:'#t2',t:'Community cleans',x:'Join a clean near you, or organise your own. You can also request kit like litter pickers and bags.'},
+ {tab:'t2',el:'#t2',t:'Community cleans',x:'Join a clean near you, or organise your own.'},
  {tab:'t3',el:'#t3',t:'Good news',x:'Share your good news – before and afters, finds and thank-yous.'},
- {tab:'t4',el:'#t4',t:'Donate',x:'Every donation helps keep this project running. See how the money is used.'},
  {tab:'t5',el:'#t5',t:'Information',x:'How long litter lasts, why it matters, how to report to your council and our privacy policy.'},
  {tab:'t6',el:'#t6',t:'My stats',x:'Create a free account with just a nickname. Draw your character and see your time cleaning, bags filled and reports.'},
  {tab:'t1',t:'You’re all set!',x:'Tap the map to report your first spot, or join a community clean.'}];
@@ -791,7 +743,6 @@ ${step(1,'See rubbish? Take a picture','Can’t pick it up there and then? Snap 
 ${step(2,'Report it','It appears on the map so anyone passing can clean it up.')}
 ${step(3,'Clean it','Cleared a spot? Mark it cleaned with an “after” photo.')}
 ${step(4,'Join a community clean','Meet people near you, or organise your own.')}
-<p style="margin:12px 0 0;text-align:center">Every donation helps keep this project running. <a href="https://gofund.me/15d8a7427" target="_blank" rel="noopener" style="color:var(--acc);font-weight:700">Donate on GoFundMe</a></p>
 ${saved?`<button class="p" data-close style="width:100%">Let’s go</button>`:
 `<div style="background:var(--line);border-radius:10px;padding:12px;margin-top:12px"><b>Create your free account</b><br><span class="mute">No email or password – just pick a nickname. You’ll be given a recovery code: make sure you write it down, as it’s the only way to get back into your account. You need an account to report, clean and join cleans.</span><button class="p" data-wa="create" style="width:100%">Create my account</button></div>
 <button class="s" data-close style="width:100%;margin-top:8px">Just look around first</button>`}`);
